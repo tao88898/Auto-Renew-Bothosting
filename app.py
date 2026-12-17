@@ -38,26 +38,28 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
     else:
         masked_email = EMAIL[:2] + '****'
     lines = [
-        "🇫🇮 芬兰节点保活通知",
-        "━━━━━━━━━━━━",
-        f"状态：{status}",
-        "服务器：python-service（芬兰）",
-        f"账户：{masked_email}",
+        "✦ ━━━━━━━━━━━ ✦",
+        "🇫🇮  芬兰节点 · 保活报告",
+        "✦ ━━━━━━━━━━━ ✦",
+        f"状态　{status}",
+        "服务器　python-service · 芬兰",
+        f"账户　{masked_email}",
     ]
     if expiry_date:
-        lines.append(f"到期：{expiry_date}")
+        lines.append(f"到期　{expiry_date}")
         try:
             exp = time.strptime(expiry_date.strip(), "%d %b %Y")
             days = int((time.mktime(exp) - time.mktime(local_time)) // 86400)
-            lines.append(f"剩余：{days} 天" if days >= 0 else "剩余：已过期")
+            lines.append(f"剩余　{days} 天" if days >= 0 else "剩余　已过期")
         except Exception:
             pass
     if extra:
-        lines.append(extra.replace("⏱️ 可续期时间: ", "下次可续：").replace("h", "小时").replace("min", "分钟"))
+        lines.append(extra.replace("⏱️ 可续期时间: ", "下次可续　").replace("h", "小时").replace("min", "分钟"))
     if error:
-        lines.append(f"⚠️ 错误：{error}")
-    lines.append("下次检查：每天 06:17 / 18:17 自动运行")
-    lines.append(f"时间：{now}（北京时间）")
+        lines.append(f"⚠️ 错误　{error}")
+    lines.append("━━━━━━━━━━━━━")
+    lines.append("下次检查　每日 06:17 / 18:17")
+    lines.append(f"时间　{now} 北京时间")
     return "\n".join(lines)
 
 # ---------- 基础工具 ----------
