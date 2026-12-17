@@ -23,7 +23,7 @@ def send_telegram_message(message: str):
         return
     url = f"https://api.telegram.org/bot{TG_BOT_TOKEN}/sendMessage"
     try:
-        requests.post(url, json={"chat_id": TG_CHAT_ID, "text": message}, timeout=10)
+        requests.post(url, json={"chat_id": TG_CHAT_ID, "text": message, "disable_notification": ("❌" not in message and "失败" not in message)}, timeout=10)
         print("✅ Telegram 通知已发送")
     except Exception as e:
         print(f"❌ Telegram 发送失败: {e}")
