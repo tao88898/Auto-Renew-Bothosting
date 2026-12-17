@@ -46,9 +46,9 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
         masked_email = EMAIL[:2] + '****'
     ok = not error and "失败" not in status
     lines = [
-        "▶ finland-keepalive v2.0",
-        f"├─ 🔐 登录 {masked_email} {'✓' if ok else '✗'}",
-        "├─ 📡 连接 python-service ✓",
+        "▶ 芬兰保活 v2.0",
+        f"├─ 🔐 登录账号 {masked_email} {'✓' if ok else '✗'}",
+        "├─ 📡 连接芬兰服务器 ✓",
     ]
     if expiry_date:
         remain = ""
