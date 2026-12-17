@@ -46,7 +46,7 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
         masked_email = EMAIL[:2] + '****'
     ok = not error and "失败" not in status
     lines = [
-        "▶ 芬兰保活 v2.0",
+        "▶ 🇫🇮 Bot-Hosting 芬兰保活 v2.0",
         f"├─ 🔐 登录账号 {masked_email} {'✓' if ok else '✗'}",
         "├─ 📡 连接芬兰服务器 ✓",
     ]
