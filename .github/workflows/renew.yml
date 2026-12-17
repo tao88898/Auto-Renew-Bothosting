@@ -41,6 +41,7 @@ jobs:
           PASSWORD: ${{ secrets.PASSWORD }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FEED_KEY: ${{ secrets.FEED_KEY }}
         run: |
           xvfb-run --auto-servernum python3 app.py
 
