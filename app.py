@@ -29,6 +29,7 @@ def send_telegram_message(message: str):
         print(f"❌ Telegram 发送失败: {e}")
 
 # 通知格式
+_START = time.time()
 def format_notification(status: str, extra: str = "", error: str = "", expiry_date: str = "") -> str:
     local_time = time.gmtime(time.time() + 8 * 3600)
     now = time.strftime("%Y-%m-%d %H:%M:%S", local_time)
@@ -37,17 +38,11 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
         masked_email = f"{name[:2]}****{name[-2:]}@{domain}" if len(name) > 4 else EMAIL
     else:
         masked_email = EMAIL[:2] + '****'
+    ok = not error and "失败" not in status
     lines = [
-        "🇫🇮 芬兰节点保活",
-        "",
-        "【状态】",
-        f"{status}",
-        "",
-        "【服务器】",
-        "python-service · 芬兰赫尔辛基",
-        f"账户 {masked_email}",
-        "",
-        "【时间】",
+        "▶ finland-keepalive v2.0",
+        f"├─ 🔐 登录 {masked_email} {'✓' if ok else '✗'}",
+        "├─ 📡 连接 python-service ✓",
     ]
     if expiry_date:
         remain = ""
@@ -57,13 +52,13 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
             remain = f"（剩余 {days} 天）" if days >= 0 else "（已过期）"
         except Exception:
             pass
-        lines.append(f"到期 {expiry_date}{remain}")
+        lines.append(f"├─ 📅 到期 {expiry_date}{remain}")
+    lines.append(f"├─ {status}")
     if extra:
-        lines.append(extra.replace("⏱️ 可续期时间: ", "下次可续 ").replace("h", "小时").replace("min", "分钟后"))
+        lines.append("├─ ⏭ " + extra.replace("⏱️ 可续期时间: ", "下次可续 ").replace("h", "小时").replace("min", "分钟"))
     if error:
-        lines.append(f"⚠️ 错误 {error}")
-    lines.append("下次检查 每日 06:17 / 18:17")
-    lines.append("")
+        lines.append(f"├─ ⚠️ {error}")
+    lines.append(f"└─ {'✅ 完成' if ok else '❌ 结束'}，用时 {time.time() - _START:.1f}s")
     lines.append(f"🕐 {now} 北京时间")
     return "\n".join(lines)
 
