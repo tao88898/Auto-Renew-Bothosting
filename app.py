@@ -48,7 +48,10 @@ def format_notification(status: str, extra: str = "", error: str = "", expiry_da
     lines = [
         "▶ 🇫🇮 Bot-Hosting 芬兰保活 v2.0",
         f"├─ 🔐 登录账号 {masked_email} {'✓' if ok else '✗'}",
-        "├─ 📡 连接芬兰服务器 ✓",
+"├─ 📡 " + (
+            "芬兰节点出口 ✓" if os.environ.get("PROXY_STATUS") == "ok"
+            else "节点代理未生效，本次直连 ⚠️"
+        ),
     ]
     if expiry_date:
         remain = ""
