@@ -33,7 +33,7 @@ jobs:
         env:
           NODE_LINK: ${{ secrets.NODE_LINK }}
         run: |
-          bash <(wget -qO- https://main.ssss.nyc.mn/setup_proxy.sh)
+          python3 setup_node_proxy.py
 
       - name: 🚀 运行续期脚本
         env:
