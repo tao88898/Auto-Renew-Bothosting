@@ -45,6 +45,15 @@ jobs:
         run: |
           xvfb-run --auto-servernum python3 app.py
 
+      - name: 📸 上传 Turnstile 失败截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: turnstile-failed
+          path: turnstile_failed.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: 🧽 清理进程和临时文件
         if: always()
         run: |
@@ -63,7 +72,7 @@ jobs:
           count=0
           for run_id in $runs; do
             count=$((count + 1))
-            if [ $count -gt 1 ]; then
+            if [ $count -gt 5 ]; then
               echo "删除运行记录: $run_id"
               gh run delete $run_id || true
             fi
