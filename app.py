@@ -247,8 +247,16 @@ def _click_turnstile(sb, locate_timeout=10) -> bool:
         return False
 
 def click_turnstile(sb) -> bool:
-    if _click_turnstile(sb):
-        return True
+    # 优先 SeleniumBase UC 自带点击（专为 Turnstile 设计），
+    # 其次 CDP 坐标点击，最后才用 xdotool 底层点击。
+    # 旧版 xdotool 只要执行就返回 True，后两条路径永远轮不到。
+    try:
+        if hasattr(sb, "cdp") and hasattr(sb.cdp, "click_captcha"):
+            print("🖱️ cdp.click_captcha 点击 Turnstile ...")
+            sb.cdp.click_captcha()
+            return True
+    except Exception as e:
+        print(f"⚠️ click_captcha 出错: {e}")
     coords = js(sb, TS_COORDS_JS)
     if coords:
         try:
@@ -258,40 +266,48 @@ def click_turnstile(sb) -> bool:
                 return True
         except Exception as e:
             print(f"⚠️ 坐标点击失败: {e}")
-    try:
-        if hasattr(sb, "cdp") and hasattr(sb.cdp, "click_captcha"):
-            print("🖱️ 兜底调用cdp点击 ...")
-            sb.cdp.click_captcha()
-            return True
-        print("⚠️ 当前 SeleniumBase 版本无 sb.cdp.click_captcha")
-    except Exception as e:
-        print(f"⚠️ click_captcha 出错: {e}")
-    return False
+    return _click_turnstile(sb)
 
-def solve_turnstile(sb, timeout=90, tag="Turnstile", first_wait=8) -> bool:
+
+def solve_turnstile(sb, timeout=120, tag="Turnstile", first_wait=8) -> bool:
+    # Turnstile 点一次就等结果，反复点击会把验证重置。
+    # 策略：先等自动通过 → 点 1 次等 55 秒 → 还不行补点 1 次等到超时。
     if turnstile_token(sb):
         return True
 
     deadline = time.time() + timeout
-    next_click = time.time() + first_wait
+    click_at = [time.time() + first_wait, time.time() + first_wait + 55]
     clicks = 0
     while time.time() < deadline:
         if turnstile_token(sb):
             print(f"✅ {tag}已通过(已获取 token)")
             return True
-        if time.time() >= next_click:
+        if clicks < len(click_at) and time.time() >= click_at[clicks]:
             clicks += 1
             print(f"🖱️ 第 {clicks} 次点击 Turnstile 验证框...")
             click_turnstile(sb)
-            next_click = time.time() + 10 + random.uniform(0, 3)
         time.sleep(2)
     ok = bool(turnstile_token(sb))
     print(f"{'✅' if ok else '❌'} {tag}{'已通过' if ok else '未通过'}")
+    if not ok:
+        # 失败留诊断：widget 位置/窗口尺寸 + 截图（截图前清空账号密码框）
+        try:
+            info = js(sb, "return 'inner=' + window.innerWidth + 'x' + window.innerHeight"
+                          " + ' dpr=' + window.devicePixelRatio"
+                          " + ' url=' + location.href;", "")
+            print(f"🔍 诊断: {info}")
+            diag_turnstile_dom(sb, [])
+            js(sb, "document.querySelectorAll('input').forEach(function(i){i.value='';});"
+                   " return true;", True)
+            sb.save_screenshot("turnstile_failed.png")
+            print("📸 已保存失败截图 turnstile_failed.png")
+        except Exception as e:
+            print(f"⚠️ 诊断/截图失败: {e}")
     return ok
 
 def handle_turnstile(sb) -> bool:
     print("🛡️ 处理 Turnstile 验证...")
-    return solve_turnstile(sb, timeout=90, tag="Turnstile", first_wait=8)
+    return solve_turnstile(sb, timeout=120, tag="Turnstile", first_wait=8)
     
 # 获取当前出口ip
 def get_current_ip(proxy_server: str = "") -> str:
@@ -376,7 +392,8 @@ def main():
     with SB(**sb_kwargs) as sb:
         try:
             ip = get_current_ip(PROXY_SERVER if IS_PROXY else "")
-            print(f"📍 当前出口IP: {ip}")
+            _p = str(ip).split(".")
+            print(f"📍 当前出口IP: {_p[0]}.{_p[1]}.*.*" if len(_p) == 4 else "📍 当前出口IP: ***")
         except Exception as e:
             print(f"⚠️ 获取出口 IP 失败: {e}")
 
